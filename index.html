@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src &#39;self&#39;; script-src &#39;self&#39; &#39;wasm-unsafe-eval&#39;; style-src &#39;self&#39; &#39;unsafe-inline&#39;; img-src &#39;self&#39; data:; media-src &#39;self&#39; blob:; object-src &#39;none&#39;; base-uri &#39;none&#39;">
+
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#F3EBDD" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <title>Mecoster</title>
+    <script type="module" crossorigin src="/mecoster-test/assets/index-DfMHdR0H.js"></script>
+    <link rel="stylesheet" crossorigin href="/mecoster-test/assets/index-CJlUl0Db.css">
+  <link rel="manifest" href="/mecoster-test/manifest.webmanifest"></head>
+  <body>
+    <main id="setup" class="screen" hidden>
+      <svg class="record" viewBox="0 0 200 200" aria-hidden="true"><use href="#record" /></svg>
+      <h1>Mecoster</h1>
+
+      <div id="install-ios" hidden>
+        <p>Add the game to your Home Screen first. The songs must be imported there, not in this tab.</p>
+        <ol>
+          <li>Tap the Share button. On newer iPhones it may be behind the <b>•••</b> button.</li>
+          <li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+          <li>Open the game from its new icon.</li>
+        </ol>
+      </div>
+
+      <div id="import-panel" hidden>
+        <p id="pack-status" role="status"></p>
+        <p id="pack-version" class="small"></p>
+        <p id="offline-status" class="small" role="status"></p>
+        <p id="import-error" class="error" role="alert"></p>
+        <progress id="import-progress" aria-label="Import progress" hidden></progress>
+        <button id="continue" class="primary" hidden>Continue the game</button>
+        <button id="start" class="primary" hidden>Start</button>
+        <button id="import" class="primary">Import audio pack</button>
+        <p id="import-hint" class="small">Choose <b>audio-pack.zip</b> as it is. Do not unzip it.</p>
+        <input id="pack-file" type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden />
+      </div>
+      <button id="score-only" class="wide" hidden>Only keep my score</button>
+      <button id="rules-from-setup" class="wide">How to play</button>
+    </main>
+
+    <main id="modes" class="screen" hidden>
+      <h1>How do you want to play?</h1>
+      <p id="modes-warning" class="small" hidden>Keeping score again ends the game you have now.</p>
+      <button id="mode-none" class="choice"><b>Just play the songs</b><span>Use the real cards and tokens to keep score.</span></button>
+      <button id="mode-shared" class="choice"><b>One phone for everyone</b><span>This phone keeps every player's timeline and tokens.</span></button>
+      <button id="mode-own" class="choice"><b>Everyone on their own phone</b><span>This phone keeps only your timeline and tokens.</span></button>
+      <button id="modes-back" class="link">Home</button>
+    </main>
+
+    <main id="players" class="screen" hidden>
+      <h1>Who is playing?</h1>
+      <p class="small">In the order of the turns.</p>
+      <form id="players-form" autocomplete="off">
+        <div id="names"></div>
+        <div class="row">
+          <button type="button" id="player-less">Remove</button>
+          <button type="button" id="player-more">Add player</button>
+        </div>
+        <button class="primary wide">Start the game</button>
+      </form>
+      <button id="players-back" class="link">Back</button>
+    </main>
+
+    <main id="board" class="screen" hidden>
+      <h1 id="board-title"></h1>
+      <p id="board-message" class="small" role="status"></p>
+      <div id="board-players"></div>
+      <button id="board-scan" class="primary wide"></button>
+      <button id="board-won" class="wide">Add a card I won</button>
+      <button id="board-buy" class="wide"></button>
+      <button id="board-new" class="primary wide">New game</button>
+      <div id="timeline-head">
+        <h2 id="timeline-title"></h2>
+        <div id="tokens">
+          <button id="token-less" aria-label="One token less">−</button>
+          <span id="token-count" role="status"></span>
+          <button id="token-more" aria-label="One token more">+</button>
+        </div>
+      </div>
+      <p id="board-hint" class="small">Challenged someone and lost? Tap − for the token.</p>
+      <ol id="timeline"></ol>
+      <div class="links">
+        <button id="home-from-board" class="link">Home</button>
+        <button id="board-undo" class="link">Undo</button>
+        <button id="rules-from-board" class="link">How to play</button>
+      </div>
+    </main>
+
+    <main id="scan" class="screen" hidden>
+      <h1 id="scan-title">Scan a card</h1>
+      <div class="viewfinder">
+        <video id="camera" playsinline muted></video>
+        <button id="camera-retry" class="primary" hidden>Try again</button>
+      </div>
+      <p id="scan-message" class="message" role="alert"></p>
+      <form id="typed-card" autocomplete="off">
+        <label for="typed-id">Card will not scan? Type its number.</label>
+        <div class="row">
+          <input id="typed-id" inputmode="numeric" maxlength="3" placeholder="042" />
+          <button id="typed-go">Play</button>
+        </div>
+      </form>
+      <div class="links">
+        <button id="home-from-scan" class="link">Home</button>
+        <button id="rules-from-scan" class="link">How to play</button>
+      </div>
+    </main>
+
+    <main id="playing" class="screen" hidden>
+      <svg id="spinning-record" class="record large" viewBox="0 0 200 200" aria-hidden="true"><use href="#record" /></svg>
+      <p id="play-message" class="message" role="status"></p>
+      <div class="row">
+        <button id="play" class="primary">Play</button>
+        <button id="stop">Stop</button>
+      </div>
+      <button id="next" class="primary wide">Scan next card</button>
+      <div class="links">
+        <button id="home-from-playing" class="link">Home</button>
+        <button id="skip" class="link" hidden></button>
+        <button id="reveal-hold" class="small-control">Hold to reveal</button>
+      </div>
+    </main>
+
+    <main id="reveal" class="screen" hidden>
+      <svg id="reveal-record" class="record" viewBox="-105 -105 210 210" aria-hidden="true"></svg>
+      <p id="reveal-year"></p>
+      <p id="reveal-artist"></p>
+      <p id="reveal-title"></p>
+      <form id="verdict" hidden>
+        <label class="check"><input id="named" type="checkbox" /> <span id="named-label"></span></label>
+        <select id="challenger" aria-label="Who challenged?"></select>
+        <button type="button" id="stolen" class="wide" hidden></button>
+        <div class="row">
+          <button type="button" id="wrong">Wrong</button>
+          <button type="button" id="correct" class="primary">Correct</button>
+        </div>
+      </form>
+      <div id="reveal-buttons" class="row">
+        <button id="reveal-back">Back</button>
+        <button id="reveal-next" class="primary">Scan next card</button>
+      </div>
+    </main>
+
+    <main id="rules" class="screen" hidden>
+      <h1>How to play</h1>
+      <div id="rules-text"></div>
+      <button id="rules-back" class="primary wide">Back</button>
+    </main>
+
+    <button id="update" hidden>New version ready. Tap to update.</button>
+
+    <svg width="0" height="0" aria-hidden="true" class="defs">
+      <symbol id="record" viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="98" fill="#17151A" />
+        <g fill="none" stroke="#34303A">
+          <circle cx="100" cy="100" r="91" /><circle cx="100" cy="100" r="84" /><circle cx="100" cy="100" r="77" />
+          <circle cx="100" cy="100" r="70" /><circle cx="100" cy="100" r="63" /><circle cx="100" cy="100" r="56" />
+        </g>
+        <path d="M28 62A82 82 0 0 1 72 23M172 138A82 82 0 0 1 128 177" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="3" stroke-linecap="round" />
+        <circle cx="100" cy="100" r="48" fill="#F3EBDD" />
+        <!-- Drawn by main.ts from logo.ts. -->
+        <path id="logo" transform="translate(100 100) scale(.062)" fill="#17151A" />
+        <circle cx="100" cy="100" r="3" fill="#F3EBDD" stroke="#17151A" />
+      </symbol>
+    </svg>
+  </body>
+</html>
